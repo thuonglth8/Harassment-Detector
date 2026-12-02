@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="utf-8">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@500;700&display=swap');
+
+        :root {
+            --bg: #EBECF0;
+            --text: #6C7587;
+            --title: #484f60;
+            --accent: #1657F0;
+            --danger: #d90429;
+            --shadow-dark: rgba(72, 79, 96, 0.4);
+            --shadow-light: rgba(255, 255, 255, 1);
+
+            /* Slightly tighter shadows for the smaller popup window */
+            --drop-shadow: 6px 6px 10px -2px var(--shadow-dark), -4px -4px 10px -1px var(--shadow-light);
+            --inner-shadow: inset -3px -3px 5px -1px var(--shadow-light), inset 2px 2px 6px -1px rgba(72, 79, 96, 0.5);
+        }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            width: 280px;
+            padding: 20px;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            box-sizing: border-box;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .header-icon {
+            width: 50px;
+            height: 50px;
+            margin: 0 auto 12px;
+            border-radius: 50%;
+            /* Engraved circle holding the shield icon */
+            box-shadow: var(--inner-shadow);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        h2 {
+            font-size: 16px;
+            margin: 0;
+            color: var(--title);
+            font-weight: 700;
+        }
+
+        /* The Neumorphic Extruded Card */
+        .stat-card {
+            background: var(--bg);
+            border-radius: 20px;
+            /* MATCHED TOOLTIP ROUNDING */
+            padding: 15px 18px;
+            /* Slightly tweaked padding for the rounder corners */
+            margin-bottom: 15px;
+            box-shadow: var(--drop-shadow);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        /* The Neumorphic Engraved Card (For contrast) */
+        .stat-card.engraved {
+            box-shadow: var(--inner-shadow);
+            border: 2px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .stat-label {
+            font-size: 13px;
+            font-weight: 500;
+        }
+
+        .stat-value {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--accent);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .stat-value.danger {
+            color: var(--danger);
+        }
+
+        .footer {
+            text-align: center;
+            font-size: 11px;
+            margin-top: 25px;
+            opacity: 0.6;
+            font-weight: 500;
+        }
+
+        /* --- Recent scans (tagged data) --- */
+        .section-label {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--title);
+            margin: 20px 0 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+        }
+
+        #scan-log {
+            max-height: 220px;
+            overflow-y: auto;
+            border-radius: 16px;
+            box-shadow: var(--inner-shadow);
+            padding: 6px;
+        }
+
+        .scan-item {
+            background: var(--bg);
+            border-radius: 10px;
+            padding: 8px 10px;
+            margin-bottom: 6px;
+            font-size: 11px;
+        }
+
+        .scan-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .scan-item-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 4px;
+            gap: 6px;
+        }
+
+        .scan-item-tab {
+            font-weight: 700;
+            color: var(--title);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 140px;
+        }
+
+        .scan-item-time {
+            opacity: 0.6;
+            white-space: nowrap;
+        }
+
+        .scan-item-text {
+            color: var(--text);
+            overflow: hidden;
+            text-overflow: ellipsis;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 1px 8px;
+            border-radius: 10px;
+            font-size: 9px;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .badge-pending {
+            background: rgba(108, 117, 135, 0.15);
+            color: var(--text);
+        }
+
+        .badge-safe {
+            background: rgba(43, 178, 76, 0.15);
+            color: #2bb24c;
+        }
+
+        .badge-toxic {
+            background: rgba(217, 4, 41, 0.15);
+            color: var(--danger);
+        }
+
+        .empty-log {
+            text-align: center;
+            font-size: 11px;
+            opacity: 0.6;
+            padding: 10px 0;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="header">
+        <div class="header-icon">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#1657F0" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+            </svg>
+        </div>
+        <h2>SafeHer Voice Dashboard</h2>
+    </div>
+
+    <div class="stat-card">
+        <span class="stat-label">Session Uptime</span>
+        <span id="uptime" class="stat-value">0s</span>
+    </div>
+
+    <div class="stat-card engraved">
+        <span class="stat-label">Nodes Scanned</span>
+        <span id="scanned" class="stat-value">0</span>
+    </div>
+
+    <div class="stat-card">
+        <span class="stat-label">Threats Blocked</span>
+        <span id="toxic-found" class="stat-value danger">0</span>
+    </div>
+
+    <div class="stat-card engraved">
+        <span class="stat-label">High Severity</span>
+        <span id="high-severity" class="stat-value danger">0</span>
+    </div>
+
+    <div class="section-label">Recent Tagged Scans</div>
+    <div id="scan-log">
+        <div class="empty-log">No data yet...</div>
+    </div>
+
+    <div class="footer">
+        SafeHer Voice AI Protection Active
+    </div>
+
+    <script src="popup.js"></script>
+</body>
+
+</html>
